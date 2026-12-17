@@ -35,6 +35,7 @@ async function charger() {
     donnees.competences.map(c => `<span>${c}</span>`).join("");
   document.getElementById("annee").textContent = new Date().getFullYear();
   activerEffets();
+  synchroniserGitHub(donnees);
 }
 
 function activerEffets() {
@@ -75,6 +76,41 @@ function activerEffets() {
       setTimeout(() => el.style.transition = "", 460);
     });
   });
+}
+
+// Synchro automatique GitHub : tout nouveau dépôt public de Ihsan-ha
+// apparaît tout seul dans le portfolio, sans toucher au code.
+async function synchroniserGitHub(donnees) {
+  try {
+    const compte = (donnees.profil.github || "").split("/").filter(Boolean).pop();
+    if (!compte) return;
+    const reponse = await fetch(
+      "https://api.github.com/users/" + compte + "/repos?per_page=100&sort=updated");
+    if (!reponse.ok) return;
+    const depots = await reponse.json();
+    const connus = new Set(donnees.projets.map(x => (x.github || "").toLowerCase()));
+    const ignores = new Set(["portfolio","portfolio-", compte.toLowerCase() + ".github.io"]);
+    const nouveaux = depots.filter(d =>
+      !d.fork && !ignores.has(d.name.toLowerCase()) &&
+      !connus.has(d.html_url.toLowerCase()));
+    if (!nouveaux.length) return;
+    const grille = document.getElementById("grille-projets");
+    for (const d of nouveaux) {
+      const carte = document.createElement("article");
+      carte.className = "projet tilt reveal visible";
+      const annee = new Date(d.created_at).getFullYear();
+      carte.innerHTML =
+        '<div class="categorie">Projet GitHub · ' + annee + '</div>' +
+        "<h3>" + d.name.replace(/[-_]/g, " ") + "</h3>" +
+        '<div class="statut">Ajouté automatiquement depuis GitHub</div>' +
+        "<p>" + (d.description || "Projet publié sur mon GitHub.") + "</p>" +
+        (d.language ? '<div class="technos"><span>' + d.language + "</span></div>" : "") +
+        '<div class="liens"><a href="' + d.html_url +
+        '" target="_blank" rel="noopener">Code GitHub →</a></div>';
+      grille.appendChild(carte);
+    }
+    activerEffets();
+  } catch (e) { /* hors ligne ou limite API : le portfolio reste affiché */ }
 }
 
 // Spotlight + barre de progression + parallaxe légère au scroll
