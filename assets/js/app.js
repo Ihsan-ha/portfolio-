@@ -1,154 +1,303 @@
-// Portfolio Ihsan Bachir — données, tilt 3D, scroll animé, magnétique, lens
-async function charger() {
+// Portfolio d'Ihsan Bachir
+// Le contenu vient du fichier data/projets.json.
+// Ce fichier JavaScript affiche les projets et gère les animations.
+
+// ---------- 1. Chargement des données ----------
+async function chargerDonnees() {
   const reponse = await fetch("data/projets.json");
   const donnees = await reponse.json();
-  const p = donnees.profil;
-  document.getElementById("nom").textContent = p.nom;
-  document.getElementById("accroche").textContent = p.accroche;
-  document.getElementById("recherche").textContent = p.recherche + " " + p.ville + ".";
-  document.getElementById("contact-texte").textContent =
-    p.recherche + " Basé à " + p.ville + ", joignable par e-mail ou LinkedIn.";
-  for (const id of ["lien-linkedin", "lien-linkedin-2"]) {
-    document.getElementById(id).href = p.linkedin;
-  }
-  const github = document.getElementById("lien-github");
-  if (p.github) github.href = p.github; else github.style.display = "none";
-  document.getElementById("lien-email").href = "mailto:" + p.email;
 
-  document.getElementById("grille-projets").innerHTML = donnees.projets.map(projet => `
-    <article class="projet tilt reveal">
-      <div class="categorie">${projet.categorie} · ${projet.annee}</div>
-      <h3>${projet.titre}</h3>
-      <div class="statut">${projet.statut}</div>
-      <p>${projet.description}</p>
-      ${projet.points && projet.points.length
-        ? "<ul>" + projet.points.map(point => `<li>${point}</li>`).join("") + "</ul>" : ""}
-      ${projet.technologies && projet.technologies.length
-        ? '<div class="technos">' + projet.technologies.map(t => `<span>${t}</span>`).join("") + "</div>" : ""}
-      <div class="liens">
-        ${projet.github ? `<a href="${projet.github}" target="_blank" rel="noopener">Code GitHub →</a>` : ""}
-        ${projet.lien ? `<a href="${projet.lien}" target="_blank" rel="noopener">Voir le projet →</a>` : ""}
-      </div>
-    </article>`).join("");
+  afficherProfil(donnees.profil);
+  afficherProjets(donnees.projets);
+  afficherCompetences(donnees.competences);
 
-  document.getElementById("liste-competences").innerHTML =
-    donnees.competences.map(c => `<span>${c}</span>`).join("");
   document.getElementById("annee").textContent = new Date().getFullYear();
-  activerEffets();
+
+  activerAnimations();
   synchroniserGitHub(donnees);
 }
 
-function activerEffets() {
-  // Révélation au scroll, en continu
-  const observateur = new IntersectionObserver(entrees => {
-    entrees.forEach(e => { if (e.isIntersecting) e.target.classList.add("visible"); });
-  }, { threshold: 0.12 });
-  document.querySelectorAll(".reveal").forEach(el => observateur.observe(el));
+// ---------- 2. Affichage du profil ----------
+function afficherProfil(profil) {
+  document.getElementById("nom").textContent = profil.nom;
+  document.getElementById("accroche").textContent = profil.accroche;
+  document.getElementById("recherche").textContent =
+    profil.recherche + " " + profil.ville + ".";
+  document.getElementById("contact-texte").textContent =
+    profil.recherche + " Basé à " + profil.ville +
+    ", joignable par e-mail ou LinkedIn.";
 
-  // Tilt 3D à la souris
-  document.querySelectorAll(".tilt").forEach(el => {
-    el.addEventListener("mousemove", e => {
-      const r = el.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width;
-      const py = (e.clientY - r.top) / r.height;
-      el.style.setProperty("--cx", (px * 100) + "%");
-      el.style.setProperty("--cy", (py * 100) + "%");
-      el.style.transform =
-        `rotateY(${(px - .5) * 13}deg) rotateX(${(.5 - py) * 11}deg) translateY(-5px)`;
-    });
-    el.addEventListener("mouseleave", () => {
-      el.style.transition = "transform .55s cubic-bezier(.2,.9,.3,1.25)";
-      el.style.transform = "rotateY(0) rotateX(0)";
-      setTimeout(() => el.style.transition = "", 560);
-    });
-  });
+  document.getElementById("lien-linkedin").href = profil.linkedin;
+  document.getElementById("lien-linkedin-2").href = profil.linkedin;
+  document.getElementById("lien-email").href = "mailto:" + profil.email;
 
-  // Boutons magnétiques
-  document.querySelectorAll(".magnetique").forEach(el => {
-    el.addEventListener("mousemove", e => {
-      const r = el.getBoundingClientRect();
-      el.style.transform =
-        `translate(${(e.clientX - r.left - r.width / 2) * .26}px, ${(e.clientY - r.top - r.height / 2) * .36}px)`;
-    });
-    el.addEventListener("mouseleave", () => {
-      el.style.transition = "transform .45s cubic-bezier(.2,.9,.3,1.4)";
-      el.style.transform = "translate(0,0)";
-      setTimeout(() => el.style.transition = "", 460);
-    });
-  });
+  const lienGitHub = document.getElementById("lien-github");
+  if (profil.github) {
+    lienGitHub.href = profil.github;
+  } else {
+    lienGitHub.style.display = "none";
+  }
 }
 
-// Synchro automatique GitHub : tout nouveau dépôt public de Ihsan-ha
-// apparaît tout seul dans le portfolio, sans toucher au code.
+// ---------- 3. Affichage des projets ----------
+function afficherProjets(projets) {
+  let html = "";
+
+  for (let i = 0; i < projets.length; i++) {
+    const projet = projets[i];
+
+    html += '<article class="projet tilt reveal">';
+    html += '<div class="categorie">' + projet.categorie + " · " + projet.annee + "</div>";
+    html += "<h3>" + projet.titre + "</h3>";
+    html += '<div class="statut">' + projet.statut + "</div>";
+    html += "<p>" + projet.description + "</p>";
+
+    // Liste des points de détail, si le projet en a
+    if (projet.points && projet.points.length > 0) {
+      html += "<ul>";
+      for (let j = 0; j < projet.points.length; j++) {
+        html += "<li>" + projet.points[j] + "</li>";
+      }
+      html += "</ul>";
+    }
+
+    // Étiquettes des technologies, si le projet en a
+    if (projet.technologies && projet.technologies.length > 0) {
+      html += '<div class="technos">';
+      for (let j = 0; j < projet.technologies.length; j++) {
+        html += "<span>" + projet.technologies[j] + "</span>";
+      }
+      html += "</div>";
+    }
+
+    html += '<div class="liens">';
+    if (projet.github) {
+      html += '<a href="' + projet.github + '" target="_blank" rel="noopener">Code GitHub →</a>';
+    }
+    if (projet.lien) {
+      html += '<a href="' + projet.lien + '" target="_blank" rel="noopener">Voir le projet →</a>';
+    }
+    html += "</div>";
+    html += "</article>";
+  }
+
+  document.getElementById("grille-projets").innerHTML = html;
+}
+
+// ---------- 4. Affichage des compétences ----------
+function afficherCompetences(competences) {
+  let html = "";
+  for (let i = 0; i < competences.length; i++) {
+    html += "<span>" + competences[i] + "</span>";
+  }
+  document.getElementById("liste-competences").innerHTML = html;
+}
+
+// ---------- 5. Animations ----------
+function activerAnimations() {
+  // Les éléments apparaissent quand on fait défiler la page
+  const observateur = new IntersectionObserver(function (entrees) {
+    for (let i = 0; i < entrees.length; i++) {
+      if (entrees[i].isIntersecting) {
+        entrees[i].target.classList.add("visible");
+      }
+    }
+  }, { threshold: 0.12 });
+
+  const elements = document.querySelectorAll(".reveal");
+  for (let i = 0; i < elements.length; i++) {
+    observateur.observe(elements[i]);
+  }
+
+  activerTilt();
+  activerBoutonsMagnetiques();
+}
+
+// Les cartes penchent en 3D quand la souris passe dessus
+function activerTilt() {
+  const cartes = document.querySelectorAll(".tilt");
+
+  for (let i = 0; i < cartes.length; i++) {
+    const carte = cartes[i];
+
+    carte.addEventListener("mousemove", function (evenement) {
+      const rectangle = carte.getBoundingClientRect();
+      const positionX = (evenement.clientX - rectangle.left) / rectangle.width;
+      const positionY = (evenement.clientY - rectangle.top) / rectangle.height;
+
+      carte.style.setProperty("--cx", (positionX * 100) + "%");
+      carte.style.setProperty("--cy", (positionY * 100) + "%");
+      carte.style.transform =
+        "rotateY(" + ((positionX - 0.5) * 13) + "deg) " +
+        "rotateX(" + ((0.5 - positionY) * 11) + "deg) translateY(-5px)";
+    });
+
+    carte.addEventListener("mouseleave", function () {
+      carte.style.transition = "transform .55s cubic-bezier(.2,.9,.3,1.25)";
+      carte.style.transform = "rotateY(0) rotateX(0)";
+      setTimeout(function () { carte.style.transition = ""; }, 560);
+    });
+  }
+}
+
+// Les boutons suivent légèrement la souris
+function activerBoutonsMagnetiques() {
+  const boutons = document.querySelectorAll(".magnetique");
+
+  for (let i = 0; i < boutons.length; i++) {
+    const bouton = boutons[i];
+
+    bouton.addEventListener("mousemove", function (evenement) {
+      const rectangle = bouton.getBoundingClientRect();
+      const deplacementX = (evenement.clientX - rectangle.left - rectangle.width / 2) * 0.26;
+      const deplacementY = (evenement.clientY - rectangle.top - rectangle.height / 2) * 0.36;
+      bouton.style.transform =
+        "translate(" + deplacementX + "px, " + deplacementY + "px)";
+    });
+
+    bouton.addEventListener("mouseleave", function () {
+      bouton.style.transition = "transform .45s cubic-bezier(.2,.9,.3,1.4)";
+      bouton.style.transform = "translate(0,0)";
+      setTimeout(function () { bouton.style.transition = ""; }, 460);
+    });
+  }
+}
+
+// ---------- 6. Synchronisation automatique avec GitHub ----------
+// Tout nouveau dépôt public apparaît tout seul dans le portfolio,
+// sans toucher au code. Les dépôts déjà affichés ne sont pas répétés.
 async function synchroniserGitHub(donnees) {
   try {
-    const compte = (donnees.profil.github || "").split("/").filter(Boolean).pop();
-    if (!compte) return;
+    const parties = (donnees.profil.github || "").split("/").filter(Boolean);
+    const compte = parties[parties.length - 1];
+    if (!compte) {
+      return;
+    }
+
     const reponse = await fetch(
       "https://api.github.com/users/" + compte + "/repos?per_page=100&sort=updated");
-    if (!reponse.ok) return;
+    if (!reponse.ok) {
+      return;
+    }
     const depots = await reponse.json();
-    const connus = new Set(donnees.projets.map(x => (x.github || "").toLowerCase()));
-    const ignores = new Set(["portfolio","portfolio-", compte.toLowerCase() + ".github.io"]);
-    const nouveaux = depots.filter(d =>
-      !d.fork && !ignores.has(d.name.toLowerCase()) &&
-      !connus.has(d.html_url.toLowerCase()));
-    if (!nouveaux.length) return;
+
+    // Adresses GitHub déjà présentes dans les cartes du portfolio
+    const connus = [];
+    for (let i = 0; i < donnees.projets.length; i++) {
+      connus.push((donnees.projets[i].github || "").toLowerCase());
+    }
+
+    const ignores = ["portfolio", "portfolio-", compte.toLowerCase() + ".github.io"];
     const grille = document.getElementById("grille-projets");
-    for (const d of nouveaux) {
+    let ajout = false;
+
+    for (let i = 0; i < depots.length; i++) {
+      const depot = depots[i];
+      const dejaAffiche = connus.indexOf(depot.html_url.toLowerCase()) !== -1;
+      const ignore = ignores.indexOf(depot.name.toLowerCase()) !== -1;
+
+      if (depot.fork || ignore || dejaAffiche) {
+        continue;
+      }
+
       const carte = document.createElement("article");
       carte.className = "projet tilt reveal visible";
-      const annee = new Date(d.created_at).getFullYear();
-      carte.innerHTML =
-        '<div class="categorie">Projet GitHub · ' + annee + '</div>' +
-        "<h3>" + d.name.replace(/[-_]/g, " ") + "</h3>" +
-        '<div class="statut">Ajouté automatiquement depuis GitHub</div>' +
-        "<p>" + (d.description || "Projet publié sur mon GitHub.") + "</p>" +
-        (d.language ? '<div class="technos"><span>' + d.language + "</span></div>" : "") +
-        '<div class="liens"><a href="' + d.html_url +
+
+      let html = "";
+      html += '<div class="categorie">Projet GitHub · ' +
+        new Date(depot.created_at).getFullYear() + "</div>";
+      html += "<h3>" + depot.name.replace(/[-_]/g, " ") + "</h3>";
+      html += '<div class="statut">Ajouté automatiquement depuis GitHub</div>';
+      html += "<p>" + (depot.description || "Projet publié sur mon GitHub.") + "</p>";
+      if (depot.language) {
+        html += '<div class="technos"><span>' + depot.language + "</span></div>";
+      }
+      html += '<div class="liens"><a href="' + depot.html_url +
         '" target="_blank" rel="noopener">Code GitHub →</a></div>';
+
+      carte.innerHTML = html;
       grille.appendChild(carte);
+      ajout = true;
     }
-    activerEffets();
-  } catch (e) { /* hors ligne ou limite API : le portfolio reste affiché */ }
+
+    if (ajout) {
+      activerAnimations();
+    }
+  } catch (erreur) {
+    // Hors ligne ou limite de l'API : le portfolio reste affiché normalement
+  }
 }
 
-// Spotlight + barre de progression + parallaxe légère au scroll
-document.addEventListener("mousemove", e => {
-  document.documentElement.style.setProperty("--mx", e.clientX + "px");
-  document.documentElement.style.setProperty("--my", e.clientY + "px");
+// ---------- 7. Effets de souris et de défilement ----------
+// Halo lumineux qui suit la souris
+document.addEventListener("mousemove", function (evenement) {
+  document.documentElement.style.setProperty("--mx", evenement.clientX + "px");
+  document.documentElement.style.setProperty("--my", evenement.clientY + "px");
 });
-window.addEventListener("scroll", () => {
-  const max = document.documentElement.scrollHeight - innerHeight;
-  document.getElementById("barre-progression").style.width =
-    (max > 0 ? (scrollY / max) * 100 : 0) + "%";
+
+// Barre de progression en haut + carte du haut qui bouge doucement
+window.addEventListener("scroll", function () {
+  const maximum = document.documentElement.scrollHeight - window.innerHeight;
+  const barre = document.getElementById("barre-progression");
+  if (maximum > 0) {
+    barre.style.width = (window.scrollY / maximum) * 100 + "%";
+  } else {
+    barre.style.width = "0%";
+  }
+
   const carte = document.querySelector(".hero-carte");
-  if (carte && scrollY < innerHeight) {
-    carte.style.transform = `translateY(${scrollY * .14}px) rotate(${scrollY * .004}deg)`;
+  if (carte && window.scrollY < window.innerHeight) {
+    carte.style.transform =
+      "translateY(" + (window.scrollY * 0.14) + "px) " +
+      "rotate(" + (window.scrollY * 0.004) + "deg)";
   }
 }, { passive: true });
 
-// Navbar neon lens + section active au scroll
-(function lens() {
+// ---------- 8. Menu : pastille qui glisse sous le lien actif ----------
+function activerMenu() {
   const liens = document.querySelectorAll("#nav-liens a");
   const lentille = document.getElementById("lens");
-  const placer = a => {
-    lentille.style.left = a.offsetLeft + "px";
-    lentille.style.width = a.offsetWidth + "px";
-  };
-  liens.forEach(a => a.addEventListener("mouseenter", () => placer(a)));
-  const sections = [...liens].map(a => document.querySelector(a.getAttribute("href")));
-  const observateur = new IntersectionObserver(entrees => {
-    entrees.forEach(e => {
-      if (!e.isIntersecting) return;
-      liens.forEach(a => a.classList.toggle(
-        "actif", a.getAttribute("href") === "#" + e.target.id));
-      const actif = document.querySelector("#nav-liens a.actif");
-      if (actif) placer(actif);
-    });
-  }, { rootMargin: "-40% 0px -55% 0px" });
-  sections.forEach(s => { if (s) observateur.observe(s); });
-  if (liens[0]) placer(liens[0]);
-})();
 
-charger();
+  function placerLentille(lien) {
+    lentille.style.left = lien.offsetLeft + "px";
+    lentille.style.width = lien.offsetWidth + "px";
+  }
+
+  for (let i = 0; i < liens.length; i++) {
+    liens[i].addEventListener("mouseenter", function () {
+      placerLentille(this);
+    });
+  }
+
+  // Le lien de la section visible devient actif
+  const observateur = new IntersectionObserver(function (entrees) {
+    for (let i = 0; i < entrees.length; i++) {
+      if (!entrees[i].isIntersecting) {
+        continue;
+      }
+      for (let j = 0; j < liens.length; j++) {
+        const estActif = liens[j].getAttribute("href") === "#" + entrees[i].target.id;
+        liens[j].classList.toggle("actif", estActif);
+      }
+      const lienActif = document.querySelector("#nav-liens a.actif");
+      if (lienActif) {
+        placerLentille(lienActif);
+      }
+    }
+  }, { rootMargin: "-40% 0px -55% 0px" });
+
+  for (let i = 0; i < liens.length; i++) {
+    const section = document.querySelector(liens[i].getAttribute("href"));
+    if (section) {
+      observateur.observe(section);
+    }
+  }
+
+  if (liens.length > 0) {
+    placerLentille(liens[0]);
+  }
+}
+
+// ---------- Lancement ----------
+activerMenu();
+chargerDonnees();
