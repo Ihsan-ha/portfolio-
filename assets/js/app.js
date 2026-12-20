@@ -1,8 +1,12 @@
 // Charge les fichiers de données et prépare les différentes parties du site.
 async function chargerPortfolio() {
-  const reponseProjets = await fetch("data/projets.json");
+  const reponseProjets = await fetch("data/projets.json", {
+    cache: "no-cache",
+  });
   const donnees = await reponseProjets.json();
-  const reponseExperiences = await fetch("data/experiences.json");
+  const reponseExperiences = await fetch("data/experiences.json", {
+    cache: "no-cache",
+  });
   const experiences = await reponseExperiences.json();
 
   afficherProfil(donnees.profil);
@@ -12,7 +16,7 @@ async function chargerPortfolio() {
 
   document.getElementById("annee").textContent = new Date().getFullYear();
 
-  activerAnimations();
+  activerEffets();
   synchroniserGitHub(donnees);
 }
 
@@ -210,206 +214,97 @@ function activerEffets() {
   });
 }
 
-// ---------- 3. Affichage des projets ----------
-function afficherProjets(projets) {
-  let html = "";
-
-  for (let i = 0; i < projets.length; i++) {
-    const projet = projets[i];
-
-    html += '<article class="projet tilt reveal">';
-    html += '<div class="categorie">' + projet.categorie + " · " + projet.annee + "</div>";
-    html += "<h3>" + projet.titre + "</h3>";
-    html += '<div class="statut">' + projet.statut + "</div>";
-    html += "<p>" + projet.description + "</p>";
-
-    // Liste des points de détail, si le projet en a
-    if (projet.points && projet.points.length > 0) {
-      html += "<ul>";
-      for (let j = 0; j < projet.points.length; j++) {
-        html += "<li>" + projet.points[j] + "</li>";
-      }
-      html += "</ul>";
-    }
-
-    // Étiquettes des technologies, si le projet en a
-    if (projet.technologies && projet.technologies.length > 0) {
-      html += '<div class="technos">';
-      for (let j = 0; j < projet.technologies.length; j++) {
-        html += "<span>" + projet.technologies[j] + "</span>";
-      }
-      html += "</div>";
-    }
-
-    html += '<div class="liens">';
-    if (projet.github) {
-      html += '<a href="' + projet.github + '" target="_blank" rel="noopener">Code GitHub →</a>';
-    }
-    if (projet.lien) {
-      html += '<a href="' + projet.lien + '" target="_blank" rel="noopener">Voir le projet →</a>';
-    }
-    html += "</div>";
-    html += "</article>";
-  }
-
-  document.getElementById("grille-projets").innerHTML = html;
-}
-
-// ---------- 4. Affichage des compétences ----------
-function afficherCompetences(competences) {
-  let html = "";
-  for (let i = 0; i < competences.length; i++) {
-    html += "<span>" + competences[i] + "</span>";
-  }
-  document.getElementById("liste-competences").innerHTML = html;
-}
-
-// ---------- 5. Animations ----------
-function activerAnimations() {
-  // Les éléments apparaissent quand on fait défiler la page
-  const observateur = new IntersectionObserver(function (entrees) {
-    for (let i = 0; i < entrees.length; i++) {
-      if (entrees[i].isIntersecting) {
-        entrees[i].target.classList.add("visible");
-      }
-    }
-  }, { threshold: 0.12 });
-
-  const elements = document.querySelectorAll(".reveal");
-  for (let i = 0; i < elements.length; i++) {
-    observateur.observe(elements[i]);
-  }
-
-  activerTilt();
-  activerBoutonsMagnetiques();
-}
-
-// Les cartes penchent en 3D quand la souris passe dessus
-function activerTilt() {
-  const cartes = document.querySelectorAll(".tilt");
-
-  for (let i = 0; i < cartes.length; i++) {
-    const carte = cartes[i];
-
-    carte.addEventListener("mousemove", function (evenement) {
-      const rectangle = carte.getBoundingClientRect();
-      const positionX = (evenement.clientX - rectangle.left) / rectangle.width;
-      const positionY = (evenement.clientY - rectangle.top) / rectangle.height;
-
-      carte.style.setProperty("--cx", (positionX * 100) + "%");
-      carte.style.setProperty("--cy", (positionY * 100) + "%");
-      carte.style.transform =
-        "rotateY(" + ((positionX - 0.5) * 13) + "deg) " +
-        "rotateX(" + ((0.5 - positionY) * 11) + "deg) translateY(-5px)";
-    });
-
-    carte.addEventListener("mouseleave", function () {
-      carte.style.transition = "transform .55s cubic-bezier(.2,.9,.3,1.25)";
-      carte.style.transform = "rotateY(0) rotateX(0)";
-      setTimeout(function () { carte.style.transition = ""; }, 560);
-    });
-  }
-}
-
-// Les boutons suivent légèrement la souris
-function activerBoutonsMagnetiques() {
-  const boutons = document.querySelectorAll(".magnetique");
-
-  for (let i = 0; i < boutons.length; i++) {
-    const bouton = boutons[i];
-
-    bouton.addEventListener("mousemove", function (evenement) {
-      const rectangle = bouton.getBoundingClientRect();
-      const deplacementX = (evenement.clientX - rectangle.left - rectangle.width / 2) * 0.26;
-      const deplacementY = (evenement.clientY - rectangle.top - rectangle.height / 2) * 0.36;
-      bouton.style.transform =
-        "translate(" + deplacementX + "px, " + deplacementY + "px)";
-    });
-
-    bouton.addEventListener("mouseleave", function () {
-      bouton.style.transition = "transform .45s cubic-bezier(.2,.9,.3,1.4)";
-      bouton.style.transform = "translate(0,0)";
-      setTimeout(function () { bouton.style.transition = ""; }, 460);
-    });
-  }
-}
-
-// ---------- 6. Synchronisation automatique avec GitHub ----------
-// Tout nouveau dépôt public apparaît tout seul dans le portfolio,
-// sans toucher au code. Les dépôts déjà affichés ne sont pas répétés.
+// Ajoute les dépôts publics qui ne sont pas encore dans les données.
 async function synchroniserGitHub(donnees) {
   try {
-    const compte = (donnees.profil.github || "")
+    const morceauxUrl = (donnees.profil.github || "")
       .split("/")
-      .filter(Boolean)
-      .pop();
-    if (!compte) return;
+      .filter(Boolean);
+    const compte = morceauxUrl[morceauxUrl.length - 1];
+    if (!compte) {
+      return;
+    }
+
     const reponse = await fetch(
       "https://api.github.com/users/" +
         compte +
         "/repos?per_page=100&sort=updated",
     );
-    if (!reponse.ok) return;
+    if (!reponse.ok) {
+      return;
+    }
+
     const depots = await reponse.json();
-    const connus = new Set(
-      donnees.projets.map((x) => (x.github || "").toLowerCase()),
-    );
-    const ignores = new Set([
+    const liensConnus = [];
+    for (const projet of donnees.projets) {
+      if (projet.github) {
+        liensConnus.push(projet.github.toLowerCase());
+      }
+    }
+
+    const depotsIgnores = [
       "portfolio",
       "portfolio-",
       "supsimulation",
       "zabbix-supervision",
       "glpi-gestion-parc",
       compte.toLowerCase() + ".github.io",
-    ]);
-    const nouveaux = depots.filter(
-      (d) =>
-        !d.fork &&
-        !ignores.has(d.name.toLowerCase()) &&
-        !connus.has(d.html_url.toLowerCase()),
-    );
-    if (!nouveaux.length) return;
+    ];
     const grille = document.getElementById("grille-projets");
-    let ajout = false;
 
-    for (let i = 0; i < depots.length; i++) {
-      const depot = depots[i];
-      const dejaAffiche = connus.indexOf(depot.html_url.toLowerCase()) !== -1;
-      const ignore = ignores.indexOf(depot.name.toLowerCase()) !== -1;
-
-      if (depot.fork || ignore || dejaAffiche) {
+    for (const depot of depots) {
+      const dejaAffiche = liensConnus.includes(depot.html_url.toLowerCase());
+      const ignore = depotsIgnores.includes(depot.name.toLowerCase());
+      if (depot.fork || dejaAffiche || ignore) {
         continue;
       }
 
-      const carte = document.createElement("article");
-      carte.className = "projet tilt reveal visible";
-      const annee = new Date(d.created_at).getFullYear();
-      carte.innerHTML =
-        '<div class="categorie">Projet GitHub · ' +
-        annee +
-        "</div>" +
-        "<h3>" +
-        d.name.replace(/[-_]/g, " ") +
-        "</h3>" +
-        '<div class="statut">Ajouté automatiquement depuis GitHub</div>' +
-        "<p>" +
-        (d.description || "Projet publié sur mon GitHub.") +
-        "</p>" +
-        (d.language
-          ? '<div class="technos"><span>' + d.language + "</span></div>"
-          : "") +
-        '<div class="liens"><a href="' +
-        d.html_url +
-        '" target="_blank" rel="noopener">Code GitHub →</a></div>';
-
-      carte.innerHTML = html;
-      grille.appendChild(carte);
-      ajout = true;
+      grille.appendChild(creerCarteGitHub(depot));
     }
     activerEffets();
-  } catch (e) {
-    /* hors ligne ou limite API : le portfolio reste affiché */
+  } catch (erreur) {
+    // Hors ligne ou limite de l'API : le portfolio reste affiché.
   }
+}
+
+function creerCarteGitHub(depot) {
+  const carte = document.createElement("article");
+  carte.className = "projet tilt reveal visible";
+
+  const annee = new Date(depot.created_at).getFullYear();
+  const categorie = document.createElement("div");
+  categorie.className = "categorie";
+  categorie.textContent = "Projet GitHub · " + annee;
+
+  const titre = document.createElement("h3");
+  titre.textContent = depot.name.replace(/[-_]/g, " ");
+
+  const statut = document.createElement("div");
+  statut.className = "statut";
+  statut.textContent = "Ajouté automatiquement depuis GitHub";
+
+  const description = document.createElement("p");
+  description.textContent =
+    depot.description || "Projet publié sur mon GitHub.";
+
+  const liens = document.createElement("div");
+  liens.className = "liens";
+  liens.appendChild(creerLien(depot.html_url, "Code GitHub →"));
+
+  carte.append(categorie, titre, statut, description);
+
+  if (depot.language) {
+    const technologies = document.createElement("div");
+    technologies.className = "technos";
+
+    const langage = document.createElement("span");
+    langage.textContent = depot.language;
+    technologies.appendChild(langage);
+    carte.appendChild(technologies);
+  }
+
+  carte.appendChild(liens);
+  return carte;
 }
 
 // Spotlight + barre de progression + parallaxe légère au scroll
@@ -463,6 +358,7 @@ function activerMenu() {
     if (s) observateur.observe(s);
   });
   if (liens[0]) placer(liens[0]);
-})();
+}
 
+activerMenu();
 chargerPortfolio();

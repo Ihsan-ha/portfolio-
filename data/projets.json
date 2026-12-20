@@ -56,7 +56,7 @@
         "Rapport PDF avec vraies captures des tests",
         "Dictionnaire de données Excel"
       ],
-      "statut": "Terminé, rendu le 20 décembre 2026",
+      "statut": "Terminé, rendu le 19 décembre 2026",
       "technologies": ["SQL", "MySQL", "MariaDB", "Merise", "draw.io", "Excel"],
       "titre": "SupSimulation"
     },
