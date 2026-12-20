@@ -32,18 +32,15 @@
       "titre": "SPA — premier site web",
       "categorie": "Site web — SUPINFO",
       "annee": "2026",
-      "statut": "Projet SUPINFO",
+      "statut": "Terminé, sur GitHub",
       "description": "Mon premier site, réalisé uniquement en HTML et CSS : structure des pages, mise en forme, navigation et présentation du contenu, sans JavaScript.",
-      "technologies": [
-        "HTML",
-        "CSS"
-      ],
+      "technologies": ["HTML", "CSS"],
       "points": [
         "Premier site réalisé en HTML et CSS uniquement",
         "Structure et mise en page complètes"
       ],
       "lien": "",
-      "github": ""
+      "github": "https://github.com/Ihsan-ha/spa-premier-site"
     },
     {
       "annee": "2026",
@@ -58,14 +55,7 @@
         "Dictionnaire de données Excel"
       ],
       "statut": "Terminé, rendu le 20 décembre 2026",
-      "technologies": [
-        "SQL",
-        "MySQL",
-        "MariaDB",
-        "Merise",
-        "draw.io",
-        "Excel"
-      ],
+      "technologies": ["SQL", "MySQL", "MariaDB", "Merise", "draw.io", "Excel"],
       "titre": "SupSimulation"
     },
     {
@@ -74,12 +64,7 @@
       "annee": "2026",
       "statut": "Projet SUPINFO",
       "description": "Mise en place de la supervision avec Zabbix sur machine virtuelle VMware : surveillance de machines et de services, remontée d'alertes et suivi de l'état du parc.",
-      "technologies": [
-        "Zabbix",
-        "VMware",
-        "Supervision",
-        "Réseau"
-      ],
+      "technologies": ["Zabbix", "VMware", "Supervision", "Réseau"],
       "points": [
         "Installation sur machine virtuelle VMware",
         "Supervision de machines et de services",
@@ -94,12 +79,7 @@
       "annee": "2026",
       "statut": "Projet SUPINFO",
       "description": "Mise en place de GLPI sur machine virtuelle VMware pour la gestion de parc informatique et le suivi des demandes d'assistance : inventaire du matériel et tickets.",
-      "technologies": [
-        "GLPI",
-        "VMware",
-        "Gestion de parc",
-        "Helpdesk"
-      ],
+      "technologies": ["GLPI", "VMware", "Gestion de parc", "Helpdesk"],
       "points": [
         "Installation sur machine virtuelle VMware",
         "Inventaire du parc informatique",
@@ -122,11 +102,7 @@
         "90 commits sur GitHub"
       ],
       "statut": "Terminé, sur GitHub",
-      "technologies": [
-        "HTML",
-        "CSS",
-        "JavaScript"
-      ],
+      "technologies": ["HTML", "CSS", "JavaScript"],
       "titre": "CineYoung"
     },
     {
@@ -141,11 +117,7 @@
         "Données séparées du code : data/projets.json"
       ],
       "statut": "En cours",
-      "technologies": [
-        "HTML",
-        "CSS",
-        "JavaScript"
-      ],
+      "technologies": ["HTML", "CSS", "JavaScript"],
       "titre": "Portfolio personnel"
     }
   ]

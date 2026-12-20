@@ -1,13 +1,52 @@
-# Publie le portfolio sur GitHub (compte Ihsan-ha) + GitHub Pages
-# Prerequis : creer d'abord le depot vide "portfolio" sur github.com/Ihsan-ha
-$ErrorActionPreference = 'Continue'
-git init
-git add .
-git commit -m "Portfolio Ihsan Bachir"
-git branch -M main
-git remote remove origin 2>$null
-git remote add origin https://github.com/Ihsan-ha/portfolio-.git
-git push -u origin main
-Write-Host ""
-Write-Host "Ensuite sur GitHub : depot portfolio > Settings > Pages > Branch main > Save"
-Write-Host "Site en ligne : https://ihsan-ha.github.io/portfolio-/"
+# Publie les changements du portfolio sur GitHub.
+$ErrorActionPreference = "Stop"
+Set-Location $PSScriptRoot
+
+if (-not (Test-Path ".git")) {
+	throw "Ce dossier n'est pas un depot Git. Ouvre le bon dossier puis reessaie."
+}
+
+$branche = git branch --show-current
+if (-not $branche) {
+	throw "Aucune branche Git n'est active."
+}
+
+$depotDistant = git remote get-url origin 2>$null
+if (-not $depotDistant) {
+	throw "Aucun depot distant 'origin' n'est configure."
+}
+
+Write-Host "Dossier : $PSScriptRoot"
+Write-Host "Branche : $branche"
+Write-Host "Depot GitHub : $depotDistant"
+git status --short
+
+$confirmation = Read-Host "Publier ces changements sur GitHub ? (oui/non)"
+if ($confirmation -ne "oui") {
+	Write-Host "Publication annulee."
+	return
+}
+
+git add -A
+if ($LASTEXITCODE -ne 0) {
+	throw "Impossible de preparer les fichiers."
+}
+
+git diff --cached --quiet
+if ($LASTEXITCODE -eq 0) {
+	Write-Host "Aucun changement a publier."
+	return
+}
+
+git diff --cached --stat
+git commit -m "Mise a jour du portfolio"
+if ($LASTEXITCODE -ne 0) {
+	throw "Le commit a echoue."
+}
+
+git push -u origin $branche
+if ($LASTEXITCODE -ne 0) {
+	throw "La publication a echoue. Verifie la connexion et le depot distant."
+}
+
+Write-Host "Portfolio publie sur GitHub."

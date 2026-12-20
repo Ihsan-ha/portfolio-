@@ -1,0 +1,23 @@
+[
+  {
+    "date": "2026 — aujourd'hui",
+    "etablissement": "SUPINFO",
+    "site": "https://www.supinfo.com",
+    "titre": "SUPINFO — Bachelor of Science, 1re année",
+    "description": "Bases de données (1SGBD), anglais, projets SupSimulation et CineYoung."
+  },
+  {
+    "date": "Juin 2024",
+    "etablissement": "Perenys",
+    "site": "https://www.perenys.com",
+    "titre": "Stage — Perenys",
+    "description": "Première expérience en entreprise."
+  },
+  {
+    "date": "2023",
+    "etablissement": "Koesio",
+    "site": "https://www.koesio.com",
+    "titre": "Stage — Koesio, Nanterre",
+    "description": "Découverte du monde informatique en entreprise."
+  }
+]
