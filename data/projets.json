@@ -45,13 +45,15 @@
     {
       "annee": "2026",
       "categorie": "Base de données — SUPINFO 1SGBD",
-      "description": "Adaptation de la base de données World à un jeu de simulation : modélisation complète MCD, MLD et MPD, dictionnaire de données, 5 scripts SQL testés et rapport PDF avec captures réelles des tests.",
-      "github": "",
+      "description": "Adaptation de la base de données World à un jeu de simulation géopolitique : Partie 1 en 3 scripts SQL (Amérique, Europe, Asie), modélisation Merise complète MCD, MLD et MPD, nouvelle base NewWorld de 14 tables, dictionnaire de données, Bonus d'import de World vers NewWorld et rapport PDF avec captures réelles des tests.",
+      "github": "https://github.com/Ihsan-ha/supsimulation",
       "lien": "",
       "points": [
-        "MCD, MLD et MPD complets en anglais",
-        "5 scripts SQL exécutés et vérifiés",
-        "Rapport PDF de 14 pages avec vraies captures terminal",
+        "Partie 1 : Amérique, Europe, Asie après une heure de jeu",
+        "MCD, MLD et MPD complets",
+        "Base NewWorld : 14 tables, 18 clés étrangères",
+        "Bonus : import World vers NewWorld en INSERT ... SELECT",
+        "Rapport PDF avec vraies captures des tests",
         "Dictionnaire de données Excel"
       ],
       "statut": "Terminé, rendu le 20 décembre 2026",
@@ -71,7 +73,7 @@
         "Alertes et suivi d'état"
       ],
       "lien": "",
-      "github": ""
+      "github": "https://github.com/Ihsan-ha/zabbix-supervision"
     },
     {
       "titre": "GLPI — gestion de parc",
@@ -86,7 +88,7 @@
         "Gestion des tickets d'assistance"
       ],
       "lien": "",
-      "github": ""
+      "github": "https://github.com/Ihsan-ha/glpi-gestion-parc"
     },
     {
       "annee": "2026",
