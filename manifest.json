@@ -1,0 +1,26 @@
+{
+  "name": "Portfolio Ihsan Bachir",
+  "short_name": "Portfolio",
+  "description": "Portfolio personnel d'Ihsan Bachir, etudiant en Bachelor of Science a SUPINFO.",
+  "lang": "fr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0b10",
+  "theme_color": "#0a0b10",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

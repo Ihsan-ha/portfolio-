@@ -362,3 +362,42 @@ function activerMenu() {
 
 activerMenu();
 chargerPortfolio();
+
+// ---------- 9. Application installable (PWA) ----------
+// Le service worker garde le site en cache pour le mode hors ligne.
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js");
+  });
+}
+
+// Chrome envoie cet evenement quand le site peut etre installe :
+// on affiche alors le bouton "Installer l'application".
+let inviteInstallation = null;
+const boutonInstaller = document.getElementById("btn-installer");
+
+window.addEventListener("beforeinstallprompt", function (evenement) {
+  evenement.preventDefault();
+  inviteInstallation = evenement;
+  if (boutonInstaller) {
+    boutonInstaller.hidden = false;
+  }
+});
+
+if (boutonInstaller) {
+  boutonInstaller.addEventListener("click", async function () {
+    if (!inviteInstallation) {
+      return;
+    }
+    inviteInstallation.prompt();
+    await inviteInstallation.userChoice;
+    inviteInstallation = null;
+    boutonInstaller.hidden = true;
+  });
+}
+
+window.addEventListener("appinstalled", function () {
+  if (boutonInstaller) {
+    boutonInstaller.hidden = true;
+  }
+});

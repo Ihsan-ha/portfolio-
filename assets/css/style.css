@@ -499,3 +499,9 @@ footer {
     transform: none;
   }
 }
+
+
+/* Bouton d'installation PWA : cache tant qu'il n'est pas utilisable */
+#btn-installer[hidden] {
+  display:none
+}
