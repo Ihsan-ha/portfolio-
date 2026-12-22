@@ -402,21 +402,18 @@ window.addEventListener("appinstalled", function () {
   }
 });
 // ---------- 10. Page d'introduction ----------
-// L'intro joue toute seule a l'ouverture, puis disparait.
-// Un clic ou un toucher permet de la passer tout de suite.
+// L'intro joue des le chargement de la page, et se relance
+// quand on revient sur l'application apres l'avoir fermee ou quittee,
+// meme si le telephone n'a pas recharge la page.
 (function () {
-  const intro = document.getElementById("intro");
-  if (!intro) {
-    return;
-  }
-  document.body.classList.add("intro-active");
+  let minuteur = null;
+  let cacheDepuis = null;
 
-  let terminee = false;
   function terminerIntro() {
-    if (terminee) {
+    const intro = document.getElementById("intro");
+    if (!intro) {
       return;
     }
-    terminee = true;
     intro.classList.add("intro-fin");
     document.body.classList.remove("intro-active");
     setTimeout(function () {
@@ -424,6 +421,55 @@ window.addEventListener("appinstalled", function () {
     }, 650);
   }
 
-  intro.addEventListener("click", terminerIntro);
-  setTimeout(terminerIntro, 2100);
+  function preparerIntro(intro) {
+    document.body.classList.add("intro-active");
+    intro.addEventListener("click", terminerIntro);
+    if (minuteur) {
+      clearTimeout(minuteur);
+    }
+    minuteur = setTimeout(terminerIntro, 2100);
+  }
+
+  // Recree l'intro a neuf : les animations CSS repartent de zero
+  function relancerIntro() {
+    const ancienne = document.getElementById("intro");
+    if (ancienne) {
+      ancienne.remove();
+    }
+    const intro = document.createElement("div");
+    intro.id = "intro";
+    intro.setAttribute("aria-hidden", "true");
+    intro.innerHTML =
+      '<div class="intro-halo"></div>' +
+      '<div class="intro-centre">' +
+      '<div class="intro-initiales"><span class="intro-i">I</span><span class="intro-b">B</span></div>' +
+      '<div class="intro-ligne"></div>' +
+      '<p class="intro-nom">IHSAN BACHIR</p>' +
+      "</div>";
+    document.body.prepend(intro);
+    preparerIntro(intro);
+  }
+
+  // Premier chargement : l'intro est deja dans la page, elle joue tout de suite
+  const introInitiale = document.getElementById("intro");
+  if (introInitiale) {
+    preparerIntro(introInitiale);
+  }
+
+  // Page restauree depuis le cache du navigateur : on relance
+  window.addEventListener("pageshow", function (evenement) {
+    if (evenement.persisted) {
+      relancerIntro();
+    }
+  });
+
+  // Application quittee puis rouverte : on relance
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      cacheDepuis = Date.now();
+    } else if (cacheDepuis && Date.now() - cacheDepuis > 1000) {
+      cacheDepuis = null;
+      relancerIntro();
+    }
+  });
 })();
