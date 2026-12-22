@@ -401,3 +401,29 @@ window.addEventListener("appinstalled", function () {
     boutonInstaller.hidden = true;
   }
 });
+// ---------- 10. Page d'introduction ----------
+// L'intro joue toute seule a l'ouverture, puis disparait.
+// Un clic ou un toucher permet de la passer tout de suite.
+(function () {
+  const intro = document.getElementById("intro");
+  if (!intro) {
+    return;
+  }
+  document.body.classList.add("intro-active");
+
+  let terminee = false;
+  function terminerIntro() {
+    if (terminee) {
+      return;
+    }
+    terminee = true;
+    intro.classList.add("intro-fin");
+    document.body.classList.remove("intro-active");
+    setTimeout(function () {
+      intro.remove();
+    }, 650);
+  }
+
+  intro.addEventListener("click", terminerIntro);
+  setTimeout(terminerIntro, 2100);
+})();

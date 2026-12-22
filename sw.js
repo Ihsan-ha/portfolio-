@@ -1,7 +1,7 @@
 // Service worker du portfolio : garde les fichiers en cache
 // pour que le site fonctionne aussi sans connexion.
 // Quand tu modifies le site, change v1 en v2, puis v3, etc.
-const CACHE = "portfolio-ihsan-v1";
+const CACHE = "portfolio-ihsan-v2";
 
 const FICHIERS = [
   "./",
